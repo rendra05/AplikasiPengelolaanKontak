@@ -100,4 +100,12 @@ public class KontakDAO {
         }
         return false;
     }
+    
+    public void resetAutoIncrement() throws SQLException {
+    String sql = "ALTER TABLE contacts AUTO_INCREMENT = 1";
+    try (Connection conn = DatabaseConnection.getConnection();
+         Statement stmt = conn.createStatement()) {
+        stmt.executeUpdate(sql);
+        }
+    }
 }

@@ -38,4 +38,8 @@ public class KontakController {
     public boolean isDuplicatePhoneNumber(String nomorTelepon, Integer excludeId) throws SQLException {
         return contactDAO.isDuplicatePhoneNumber(nomorTelepon, excludeId);
     }
+    
+    public void resetAutoIncrement() throws SQLException {
+    contactDAO.resetAutoIncrement();
+    }
 }

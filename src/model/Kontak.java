@@ -13,7 +13,6 @@ public class Kontak {
         this.kategori = kategori;
     }
 
-    // Getter dan Setter
     public int getId() {
         return id;
     }
@@ -35,7 +34,7 @@ public class Kontak {
     }
 
     public void setNomorTelepon(String nomorTelepon) {
-        this.nomorTelepon = nomorTelpon;
+        this.nomorTelepon = nomorTelepon;
     }
 
     public String getKategori() {

@@ -19,7 +19,7 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
         initComponents();
        
         controller = new KontakController();
-    model = new DefaultTableModel(new String[]{"No", "Nama", "Nomor Telepon", "Kategori"}, 0);
+    model = new DefaultTableModel(new String[]{"ID", "Nama", "Nomor Telepon", "Kategori"}, 0);
     tblKontak.setModel(model);
 
     loadContacts();
@@ -30,10 +30,9 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
         model.setRowCount(0);
         List<Kontak> contacts = controller.getAllContacts();
 
-        int rowNumber = 1;
         for (Kontak contact : contacts) {
             model.addRow(new Object[]{
-                rowNumber++,
+                contact.getId(),
                 contact.getNama(),
                 contact.getNomorTelepon(),
                 contact.getKategori()
@@ -105,6 +104,7 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
         return;
     }
 
+    int id = (int) tblKontak.getValueAt(selectedRow, 0);
     String nama = txtNama.getText().trim();
     String nomorTelepon = txtNomorTelepon.getText().trim();
     String kategori = (String) cmbKategori.getSelectedItem();
@@ -114,8 +114,6 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
     }
 
     try {
-        int id = (int) tblKontak.getValueAt(selectedRow, 0);
-
         if (controller.isDuplicatePhoneNumber(nomorTelepon, id)) {
             JOptionPane.showMessageDialog(this,
                 "Nomor telepon sudah digunakan oleh kontak lain.",
@@ -151,6 +149,9 @@ private void deleteContact() {
             int id = (int) tblKontak.getValueAt(selectedRow, 0);
             controller.deleteContact(id);
             loadContacts();
+            if (tblKontak.getRowCount() == 0) {
+                controller.resetAutoIncrement();
+            }
             JOptionPane.showMessageDialog(this, "Kontak berhasil dihapus!");
             clearInputFields();
         } catch (SQLException ex) {
@@ -184,6 +185,67 @@ private void searchContact() {
     }
 }
 
+private void exportContacts() {
+    JFileChooser fileChooser = new JFileChooser();
+    int result = fileChooser.showSaveDialog(this);
+
+    if (result == JFileChooser.APPROVE_OPTION) {
+        File file = fileChooser.getSelectedFile();
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+            writer.println("ID,Nama,Nomor Telepon,Kategori");
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                int id = Integer.parseInt(model.getValueAt(i, 0).toString());
+                String nama = model.getValueAt(i, 1).toString().replace(",", " ");
+                String nomor = model.getValueAt(i, 2).toString();
+                String kategori = model.getValueAt(i, 3).toString();
+                writer.println(id + "," + nama + "," + nomor + "," + kategori);
+            }
+
+            JOptionPane.showMessageDialog(this, "Data berhasil diekspor ke " + file.getAbsolutePath());
+        } catch (IOException e) {
+            showError("Gagal menulis file: " + e.getMessage());
+        }
+    }
+}
+
+private void importContacts() {
+    JFileChooser fileChooser = new JFileChooser();
+    int result = fileChooser.showOpenDialog(this);
+
+    if (result == JFileChooser.APPROVE_OPTION) {
+        File file = fileChooser.getSelectedFile();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            reader.readLine();
+            int imported = 0;
+
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(",");
+
+                if (data.length == 4) {
+                    String nama = data[1].trim();
+                    String nomor = data[2].trim();
+                    String kategori = data[3].trim();
+
+                    if (!controller.isDuplicatePhoneNumber(nomor, null)) {
+                        controller.addContact(nama, nomor, kategori);
+                        imported++;
+                    }
+                }
+            }
+
+            JOptionPane.showMessageDialog(this, imported + " kontak berhasil diimpor dari " + file.getName());
+            loadContacts();
+        } catch (IOException e) {
+            showError("Gagal membaca file: " + e.getMessage());
+        } catch (SQLException e) {
+            showError("Gagal menyimpan data ke database: " + e.getMessage());
+        }
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -287,12 +349,27 @@ private void searchContact() {
 
         btnImport.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnImport.setText("Import");
+        btnImport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnImportActionPerformed(evt);
+            }
+        });
 
         btnExport.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnExport.setText("Export");
+        btnExport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExportActionPerformed(evt);
+            }
+        });
 
         BtnExit.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         BtnExit.setText("Exit");
+        BtnExit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnExitActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -393,6 +470,26 @@ deleteContact();
     private void txtPencarianKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPencarianKeyReleased
  searchContact();
     }//GEN-LAST:event_txtPencarianKeyReleased
+
+    private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
+ exportContacts();
+    }//GEN-LAST:event_btnExportActionPerformed
+
+    private void btnImportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnImportActionPerformed
+importContacts();
+    }//GEN-LAST:event_btnImportActionPerformed
+
+    private void BtnExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnExitActionPerformed
+int confirm = JOptionPane.showConfirmDialog(this,
+            "Apakah Anda yakin ingin keluar dari aplikasi?",
+            "Konfirmasi Keluar",
+            JOptionPane.YES_NO_OPTION);
+
+    if (confirm == JOptionPane.YES_OPTION) {
+        dispose();
+        System.exit(0);
+    }
+    }//GEN-LAST:event_BtnExitActionPerformed
 
 
     /**
