@@ -47,10 +47,16 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
     JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
 }
 
+    
     private void addContact() {       
     String nama = txtNama.getText().trim();
     String nomorTelepon = txtNomorTelepon.getText().trim();
     String kategori = (String) cmbKategori.getSelectedItem();
+    
+    if (nama.isEmpty()) {
+    JOptionPane.showMessageDialog(this, "Nama tidak boleh kosong.");
+    return;
+}
 
     if (!validatePhoneNumber(nomorTelepon)) {
         return;
@@ -67,7 +73,7 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
 
         controller.addContact(nama, nomorTelepon, kategori);
         loadContacts();
-        JOptionPane.showMessageDialog(this, "Kontak berhasil ditambahkan!");
+        JOptionPane.showMessageDialog(this, "Kontak berhasil ditambahkan!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
         clearInputFields();
 
     } catch (SQLException ex) {
@@ -93,6 +99,7 @@ public class PengelolaanKontakFrame extends javax.swing.JFrame {
 
     private void clearInputFields() {
     txtNama.setText("");
+    txtNama.requestFocus();
     txtNomorTelepon.setText("");
     cmbKategori.setSelectedIndex(0);
 }
@@ -278,11 +285,16 @@ private void importContacts() {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Aplikasi Pengelolaan Kontak");
 
+        jPanel1.setBackground(new java.awt.Color(245, 245, 245));
+
         lblJudul.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        lblJudul.setForeground(new java.awt.Color(33, 150, 243));
         lblJudul.setText("Aplikasi Pengelolaan Kontak");
         jPanel1.add(lblJudul);
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.NORTH);
+
+        jPanel2.setBackground(new java.awt.Color(245, 245, 245));
 
         jLabel1.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         jLabel1.setText("Nama Kontak");
@@ -305,6 +317,7 @@ private void importContacts() {
             }
         });
 
+        btnTambah.setBackground(new java.awt.Color(76, 175, 80));
         btnTambah.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnTambah.setText("Tambah");
         btnTambah.addActionListener(new java.awt.event.ActionListener() {
@@ -313,6 +326,7 @@ private void importContacts() {
             }
         });
 
+        btnEdit.setBackground(new java.awt.Color(255, 193, 7));
         btnEdit.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnEdit.setText("Edit");
         btnEdit.addActionListener(new java.awt.event.ActionListener() {
@@ -321,6 +335,7 @@ private void importContacts() {
             }
         });
 
+        btnHapus.setBackground(new java.awt.Color(244, 67, 54));
         btnHapus.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnHapus.setText("Hapus");
         btnHapus.addActionListener(new java.awt.event.ActionListener() {
@@ -329,6 +344,7 @@ private void importContacts() {
             }
         });
 
+        tblKontak.setBackground(new java.awt.Color(245, 245, 245));
         tblKontak.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -347,6 +363,7 @@ private void importContacts() {
         });
         jScrollPane1.setViewportView(tblKontak);
 
+        btnImport.setBackground(new java.awt.Color(33, 150, 243));
         btnImport.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnImport.setText("Import");
         btnImport.addActionListener(new java.awt.event.ActionListener() {
@@ -355,6 +372,7 @@ private void importContacts() {
             }
         });
 
+        btnExport.setBackground(new java.awt.Color(33, 150, 243));
         btnExport.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         btnExport.setText("Export");
         btnExport.addActionListener(new java.awt.event.ActionListener() {
@@ -363,6 +381,7 @@ private void importContacts() {
             }
         });
 
+        BtnExit.setBackground(new java.awt.Color(244, 67, 54));
         BtnExit.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         BtnExit.setText("Exit");
         BtnExit.addActionListener(new java.awt.event.ActionListener() {
@@ -492,9 +511,6 @@ int confirm = JOptionPane.showConfirmDialog(this,
     }//GEN-LAST:event_BtnExitActionPerformed
 
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -526,6 +542,7 @@ int confirm = JOptionPane.showConfirmDialog(this,
             }
         });
     }
+    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BtnExit;
